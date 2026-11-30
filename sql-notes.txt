@@ -1,0 +1,341 @@
+INC 13 - MySQL
+CSC 6370 - Web Programming
+Name: Isaac Owusu
+Date: November 30, 2026
+
+1. DATABASE SETUP
+
+I connected to the codd server using SSH and logged into
+MariaDB using my assigned database credentials.
+
+Commands:
+
+mysql -u iowusu2 -p
+
+USE iowusu2;
+
+SHOW TABLES;
+
+The database connection was successfully established and
+verified through the test_conn.php page.
+
+
+2. CREATE EMPLOYEE TABLE
+
+CREATE TABLE employees (
+    emp_id INT AUTO_INCREMENT PRIMARY KEY,
+    emp_name VARCHAR(100) NOT NULL,
+    job_name VARCHAR(100) NOT NULL,
+    hire_date DATE NOT NULL,
+    salary DECIMAL(10,2) NOT NULL,
+    department_id INT NOT NULL,
+    department_name VARCHAR(100) NOT NULL,
+    department_location VARCHAR(100) NOT NULL
+);
+
+The emp_id column uniquely identifies each employee.
+AUTO_INCREMENT automatically generates an ID for each
+new employee.
+
+
+3. INSERT STARTER RECORDS
+
+INSERT INTO employees (
+    emp_name,
+    job_name,
+    hire_date,
+    salary,
+    department_id,
+    department_name,
+    department_location
+)
+VALUES
+(
+    'Ana Lopez',
+    'Developer',
+    '2025-09-15',
+    73000.00,
+    1,
+    'Information Technology',
+    'Atlanta'
+),
+(
+    'David Kim',
+    'Analyst',
+    '2025-11-01',
+    68000.00,
+    2,
+    'Finance',
+    'Atlanta'
+);
+
+Both starter records were inserted successfully.
+
+
+4. VIEW TABLE STRUCTURE
+
+DESCRIBE employees;
+
+This command displays the column names, data types,
+primary key, and other table properties.
+
+
+5. RETRIEVE EMPLOYEE RECORDS
+
+SELECT * FROM employees;
+
+Result:
+Both starter employee records were returned successfully.
+
+
+6. FILTER AND SORT RECORDS
+
+SELECT emp_name, job_name, salary
+FROM employees
+WHERE salary > 70000
+ORDER BY salary DESC;
+
+Result:
+Ana Lopez, Developer, 73000.00
+
+The WHERE clause filters records, while ORDER BY
+controls the order in which results are displayed.
+
+
+7. FILTER BY DEPARTMENT
+
+SELECT emp_name, department_name, salary
+FROM employees
+WHERE department_id = 1
+ORDER BY salary DESC;
+
+Result:
+Ana Lopez, Information Technology, 73000.00
+
+
+8. COUNT EMPLOYEES
+
+SELECT COUNT(*) AS total_employees
+FROM employees;
+
+Result:
+2
+
+
+9. AGGREGATE FUNCTIONS
+
+SELECT
+    COUNT(*) AS total_employees,
+    AVG(salary) AS average_salary,
+    MIN(salary) AS minimum_salary,
+    MAX(salary) AS maximum_salary,
+    SUM(salary) AS total_salary
+FROM employees;
+
+Results:
+
+Total employees: 2
+Average salary: 70500.00
+Minimum salary: 68000.00
+Maximum salary: 73000.00
+Total salary: 141000.00
+
+
+10. GROUP EMPLOYEES BY DEPARTMENT
+
+SELECT
+    department_id,
+    department_name,
+    COUNT(*) AS employee_count
+FROM employees
+GROUP BY department_id, department_name;
+
+Results:
+
+Information Technology: 1 employee
+Finance: 1 employee
+
+
+11. NUMERIC EXPRESSIONS
+
+SELECT
+    emp_name,
+    salary,
+    ROUND(salary * 1.05, 2) AS projected_salary
+FROM employees;
+
+Results:
+
+Ana Lopez: 76650.00
+David Kim: 71400.00
+
+This query calculates a projected salary increase of 5%
+without changing the original salary values.
+
+
+12. STRING FUNCTIONS
+
+SELECT CONCAT(job_name, ' - ', emp_name)
+AS employee_description
+FROM employees;
+
+Results:
+
+Developer - Ana Lopez
+Analyst - David Kim
+
+SELECT LOWER(emp_name)
+FROM employees;
+
+Results:
+
+ana lopez
+david kim
+
+
+13. DATE FUNCTIONS
+
+SELECT emp_name, hire_date
+FROM employees
+WHERE YEAR(hire_date) = YEAR(CURDATE());
+
+Result:
+No matching records.
+
+Both starter employees were hired in 2025, while the
+assignment was tested in 2026.
+
+
+14. SORTING AND LIMITING RESULTS
+
+SELECT emp_name, salary
+FROM employees
+ORDER BY salary DESC
+LIMIT 1;
+
+Result:
+Ana Lopez, 73000.00
+
+This query returns the employee with the highest salary.
+
+
+15. CREATE OPERATION
+
+The create_employee.php file uses the following
+prepared statement:
+
+INSERT INTO employees (
+    emp_name,
+    job_name,
+    hire_date,
+    salary,
+    department_id,
+    department_name,
+    department_location
+)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+The values are supplied using bind_param().
+
+Testing confirmed that new employee records were
+successfully inserted into the database.
+
+
+16. READ OPERATION
+
+The read_employees.php file retrieves employee records
+and displays them in an HTML table.
+
+The search feature uses prepared statements with LIKE
+conditions to search employee names, job titles, and
+department names.
+
+Testing confirmed that records were displayed correctly
+and search results matched the entered search values.
+
+
+17. UPDATE OPERATION
+
+The update_employee.php file uses the following
+prepared statement:
+
+UPDATE employees
+SET emp_name = ?,
+    job_name = ?,
+    hire_date = ?,
+    salary = ?,
+    department_id = ?,
+    department_name = ?,
+    department_location = ?
+WHERE emp_id = ?;
+
+The WHERE clause ensures that only the selected
+employee record is updated.
+
+Testing confirmed that employee information could be
+updated successfully.
+
+
+18. DELETE OPERATION
+
+The delete_employee.php file uses the following
+prepared statement:
+
+DELETE FROM employees
+WHERE emp_id = ?;
+
+A confirmation page is displayed before deletion.
+The deletion is performed only after a POST request
+with a valid CSRF token.
+
+Testing confirmed that the selected employee was
+deleted and the remaining records were preserved.
+
+
+19. SECURITY MEASURES
+
+The application implements:
+
+- MySQLi prepared statements.
+- Parameter binding.
+- Server-side input validation.
+- HTML output escaping using htmlspecialchars().
+- CSRF tokens for data-changing forms.
+- POST requests for insert, update, and delete operations.
+- Employee ID validation.
+- WHERE clauses for update and delete operations.
+- Deletion confirmation.
+- Database credentials stored outside the public
+  web directory.
+
+Database credentials are not included in the
+submitted source files.
+
+
+20. FINAL DATABASE STATE
+
+After completing the CRUD and security tests, all
+temporary test records were removed.
+
+The original employee records were preserved.
+
+Final employee count: 2
+Final department count: 2
+Final average salary: 70500.00
+Final highest salary: 73000.00
+
+All SQL, CRUD, security, and UI/UX tests passed.
+
+
+21. REFLECTION
+
+This assignment helped me understand how PHP communicates
+with a MySQL database. I learned how to create tables,
+insert records, retrieve information, filter results,
+and perform calculations using SQL functions.
+
+I also learned why prepared statements, input validation,
+output escaping, and WHERE clauses are important when
+working with database-driven applications. Testing each
+operation separately helped me identify expected behavior
+and verify that the application preserved data integrity.
