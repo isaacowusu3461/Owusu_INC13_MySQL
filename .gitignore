@@ -1,0 +1,13 @@
+# Keep database credentials out of GitHub
+db_config.php
+
+# Ignore Mac system files
+.DS_Store
+
+# Ignore editor settings
+.vscode/
+
+# Ignore temporary files
+*.log
+*.zip
+~$*.docx
